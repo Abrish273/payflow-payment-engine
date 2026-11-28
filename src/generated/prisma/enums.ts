@@ -9,7 +9,18 @@
 * 🟢 You can import this file directly.
 */
 
+export const MerchantStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type MerchantStatus = (typeof MerchantStatus)[keyof typeof MerchantStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const ApiKeyEnvironment = {
+  TEST: 'TEST',
+  LIVE: 'LIVE'
+} as const
+
+export type ApiKeyEnvironment = (typeof ApiKeyEnvironment)[keyof typeof ApiKeyEnvironment]

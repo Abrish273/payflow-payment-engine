@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.10.1",
   "engineVersion": "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8",
   "activeProvider": "postgresql",
-  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nenum MerchantStatus {\n  ACTIVE\n  SUSPENDED\n  CLOSED\n}\n\nenum ApiKeyEnvironment {\n  TEST\n  LIVE\n}\n\nmodel Merchant {\n  id     String         @id @default(uuid()) @db.Uuid\n  name   String\n  email  String         @unique\n  status MerchantStatus @default(ACTIVE)\n\n  apiKeys ApiKey[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  @@index([status])\n  @@map(\"merchants\")\n}\n\nmodel ApiKey {\n  id          String            @id @default(uuid()) @db.Uuid\n  merchantId  String            @db.Uuid\n  name        String\n  keyPrefix   String\n  keyHash     String            @unique\n  environment ApiKeyEnvironment @default(TEST)\n\n  expiresAt DateTime?\n  revokedAt DateTime?\n\n  lastUsedAt DateTime?\n  createdAt  DateTime  @default(now())\n\n  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)\n\n  @@index([merchantId])\n  @@index([keyPrefix])\n  @@map(\"api_keys\")\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -32,10 +32,10 @@ const config: runtime.GetPrismaClientConfig = {
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Merchant\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"MerchantStatus\"},{\"name\":\"apiKeys\",\"kind\":\"object\",\"type\":\"ApiKey\",\"relationName\":\"ApiKeyToMerchant\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"merchants\",\"schema\":null},\"ApiKey\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"merchantId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyPrefix\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyHash\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"environment\",\"kind\":\"enum\",\"type\":\"ApiKeyEnvironment\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"revokedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"lastUsedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"merchant\",\"kind\":\"object\",\"type\":\"Merchant\",\"relationName\":\"ApiKeyToMerchant\"}],\"dbName\":\"api_keys\",\"schema\":null}},\"enums\":{},\"types\":{}}")
 config.parameterizationSchema = {
-  strings: JSON.parse("[]"),
-  graph: "AAAA"
+  strings: JSON.parse("[\"where\",\"orderBy\",\"cursor\",\"merchant\",\"apiKeys\",\"_count\",\"Merchant.findUnique\",\"Merchant.findUniqueOrThrow\",\"Merchant.findFirst\",\"Merchant.findFirstOrThrow\",\"Merchant.findMany\",\"data\",\"Merchant.createOne\",\"Merchant.createMany\",\"Merchant.createManyAndReturn\",\"Merchant.updateOne\",\"Merchant.updateMany\",\"Merchant.updateManyAndReturn\",\"create\",\"update\",\"Merchant.upsertOne\",\"Merchant.deleteOne\",\"Merchant.deleteMany\",\"having\",\"_min\",\"_max\",\"Merchant.groupBy\",\"Merchant.aggregate\",\"ApiKey.findUnique\",\"ApiKey.findUniqueOrThrow\",\"ApiKey.findFirst\",\"ApiKey.findFirstOrThrow\",\"ApiKey.findMany\",\"ApiKey.createOne\",\"ApiKey.createMany\",\"ApiKey.createManyAndReturn\",\"ApiKey.updateOne\",\"ApiKey.updateMany\",\"ApiKey.updateManyAndReturn\",\"ApiKey.upsertOne\",\"ApiKey.deleteOne\",\"ApiKey.deleteMany\",\"ApiKey.groupBy\",\"ApiKey.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"merchantId\",\"name\",\"keyPrefix\",\"keyHash\",\"ApiKeyEnvironment\",\"environment\",\"expiresAt\",\"revokedAt\",\"lastUsedAt\",\"createdAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"email\",\"MerchantStatus\",\"status\",\"updatedAt\",\"every\",\"some\",\"none\",\"is\",\"isNot\",\"connectOrCreate\",\"upsert\",\"createMany\",\"set\",\"disconnect\",\"delete\",\"connect\",\"updateMany\",\"deleteMany\"]"),
+  graph: "eBIgCgQAAE8AICwAAEoAMC0AAAkAEC4AAEoAMC8BAAAAATEBAEwAITlAAE4AIUUBAAAAAUcAAE1HIkhAAE4AIQEAAAABACAOAwAAVAAgLAAAUQAwLQAAAwAQLgAAUQAwLwEASwAhMAEASwAhMQEATAAhMgEATAAhMwEATAAhNQAAUjUiNkAAUwAhN0AAUwAhOEAAUwAhOUAATgAhBAMAAHIAIDYAAFUAIDcAAFUAIDgAAFUAIA4DAABUACAsAABRADAtAAADABAuAABRADAvAQAAAAEwAQBLACExAQBMACEyAQBMACEzAQAAAAE1AABSNSI2QABTACE3QABTACE4QABTACE5QABOACEDAAAAAwAgAQAABAAwAgAABQAgAQAAAAMAIAEAAAABACAKBAAATwAgLAAASgAwLQAACQAQLgAASgAwLwEASwAhMQEATAAhOUAATgAhRQEATAAhRwAATUciSEAATgAhAQQAAHEAIAMAAAAJACABAAAKADACAAABACADAAAACQAgAQAACgAwAgAAAQAgAwAAAAkAIAEAAAoAMAIAAAEAIAcEAABwACAvAQAAAAExAQAAAAE5QAAAAAFFAQAAAAFHAAAARwJIQAAAAAEBCwAADgAgBi8BAAAAATEBAAAAATlAAAAAAUUBAAAAAUcAAABHAkhAAAAAAQELAAAQADABCwAAEAAwBwQAAGMAIC8BAFkAITEBAFkAITlAAFwAIUUBAFkAIUcAAGJHIkhAAFwAIQIAAAABACALAAATACAGLwEAWQAhMQEAWQAhOUAAXAAhRQEAWQAhRwAAYkciSEAAXAAhAgAAAAkAIAsAABUAIAIAAAAJACALAAAVACADAAAAAQAgEgAADgAgEwAAEwAgAQAAAAEAIAEAAAAJACADBQAAXwAgGAAAYQAgGQAAYAAgCSwAAEYAMC0AABwAEC4AAEYAMC8BADYAITEBADcAITlAADoAIUUBADcAIUcAAEdHIkhAADoAIQMAAAAJACABAAAbADAXAAAcACADAAAACQAgAQAACgAwAgAAAQAgAQAAAAUAIAEAAAAFACADAAAAAwAgAQAABAAwAgAABQAgAwAAAAMAIAEAAAQAMAIAAAUAIAMAAAADACABAAAEADACAAAFACALAwAAXgAgLwEAAAABMAEAAAABMQEAAAABMgEAAAABMwEAAAABNQAAADUCNkAAAAABN0AAAAABOEAAAAABOUAAAAABAQsAACQAIAovAQAAAAEwAQAAAAExAQAAAAEyAQAAAAEzAQAAAAE1AAAANQI2QAAAAAE3QAAAAAE4QAAAAAE5QAAAAAEBCwAAJgAwAQsAACYAMAsDAABdACAvAQBZACEwAQBZACExAQBZACEyAQBZACEzAQBZACE1AABaNSI2QABbACE3QABbACE4QABbACE5QABcACECAAAABQAgCwAAKQAgCi8BAFkAITABAFkAITEBAFkAITIBAFkAITMBAFkAITUAAFo1IjZAAFsAITdAAFsAIThAAFsAITlAAFwAIQIAAAADACALAAArACACAAAAAwAgCwAAKwAgAwAAAAUAIBIAACQAIBMAACkAIAEAAAAFACABAAAAAwAgBgUAAFYAIBgAAFgAIBkAAFcAIDYAAFUAIDcAAFUAIDgAAFUAIA0sAAA1ADAtAAAyABAuAAA1ADAvAQA2ACEwAQA2ACExAQA3ACEyAQA3ACEzAQA3ACE1AAA4NSI2QAA5ACE3QAA5ACE4QAA5ACE5QAA6ACEDAAAAAwAgAQAAMQAwFwAAMgAgAwAAAAMAIAEAAAQAMAIAAAUAIA0sAAA1ADAtAAAyABAuAAA1ADAvAQA2ACEwAQA2ACExAQA3ACEyAQA3ACEzAQA3ACE1AAA4NSI2QAA5ACE3QAA5ACE4QAA5ACE5QAA6ACELBQAAPAAgGAAARAAgGQAARAAgOgEAAAABOwEAAAAEPAEAAAAEPQEAAAABPgEAAAABPwEAAAABQAEAAAABQQEARQAhDgUAADwAIBgAAEQAIBkAAEQAIDoBAAAAATsBAAAABDwBAAAABD0BAAAAAT4BAAAAAT8BAAAAAUABAAAAAUEBAEMAIUIBAAAAAUMBAAAAAUQBAAAAAQcFAAA8ACAYAABCACAZAABCACA6AAAANQI7AAAANQg8AAAANQhBAABBNSILBQAAPwAgGAAAQAAgGQAAQAAgOkAAAAABO0AAAAAFPEAAAAAFPUAAAAABPkAAAAABP0AAAAABQEAAAAABQUAAPgAhCwUAADwAIBgAAD0AIBkAAD0AIDpAAAAAATtAAAAABDxAAAAABD1AAAAAAT5AAAAAAT9AAAAAAUBAAAAAAUFAADsAIQsFAAA8ACAYAAA9ACAZAAA9ACA6QAAAAAE7QAAAAAQ8QAAAAAQ9QAAAAAE-QAAAAAE_QAAAAAFAQAAAAAFBQAA7ACEIOgIAAAABOwIAAAAEPAIAAAAEPQIAAAABPgIAAAABPwIAAAABQAIAAAABQQIAPAAhCDpAAAAAATtAAAAABDxAAAAABD1AAAAAAT5AAAAAAT9AAAAAAUBAAAAAAUFAAD0AIQsFAAA_ACAYAABAACAZAABAACA6QAAAAAE7QAAAAAU8QAAAAAU9QAAAAAE-QAAAAAE_QAAAAAFAQAAAAAFBQAA-ACEIOgIAAAABOwIAAAAFPAIAAAAFPQIAAAABPgIAAAABPwIAAAABQAIAAAABQQIAPwAhCDpAAAAAATtAAAAABTxAAAAABT1AAAAAAT5AAAAAAT9AAAAAAUBAAAAAAUFAAEAAIQcFAAA8ACAYAABCACAZAABCACA6AAAANQI7AAAANQg8AAAANQhBAABBNSIEOgAAADUCOwAAADUIPAAAADUIQQAAQjUiDgUAADwAIBgAAEQAIBkAAEQAIDoBAAAAATsBAAAABDwBAAAABD0BAAAAAT4BAAAAAT8BAAAAAUABAAAAAUEBAEMAIUIBAAAAAUMBAAAAAUQBAAAAAQs6AQAAAAE7AQAAAAQ8AQAAAAQ9AQAAAAE-AQAAAAE_AQAAAAFAAQAAAAFBAQBEACFCAQAAAAFDAQAAAAFEAQAAAAELBQAAPAAgGAAARAAgGQAARAAgOgEAAAABOwEAAAAEPAEAAAAEPQEAAAABPgEAAAABPwEAAAABQAEAAAABQQEARQAhCSwAAEYAMC0AABwAEC4AAEYAMC8BADYAITEBADcAITlAADoAIUUBADcAIUcAAEdHIkhAADoAIQcFAAA8ACAYAABJACAZAABJACA6AAAARwI7AAAARwg8AAAARwhBAABIRyIHBQAAPAAgGAAASQAgGQAASQAgOgAAAEcCOwAAAEcIPAAAAEcIQQAASEciBDoAAABHAjsAAABHCDwAAABHCEEAAElHIgoEAABPACAsAABKADAtAAAJABAuAABKADAvAQBLACExAQBMACE5QABOACFFAQBMACFHAABNRyJIQABOACEIOgEAAAABOwEAAAAEPAEAAAAEPQEAAAABPgEAAAABPwEAAAABQAEAAAABQQEAUAAhCzoBAAAAATsBAAAABDwBAAAABD0BAAAAAT4BAAAAAT8BAAAAAUABAAAAAUEBAEQAIUIBAAAAAUMBAAAAAUQBAAAAAQQ6AAAARwI7AAAARwg8AAAARwhBAABJRyIIOkAAAAABO0AAAAAEPEAAAAAEPUAAAAABPkAAAAABP0AAAAABQEAAAAABQUAAPQAhA0kAAAMAIEoAAAMAIEsAAAMAIAg6AQAAAAE7AQAAAAQ8AQAAAAQ9AQAAAAE-AQAAAAE_AQAAAAFAAQAAAAFBAQBQACEOAwAAVAAgLAAAUQAwLQAAAwAQLgAAUQAwLwEASwAhMAEASwAhMQEATAAhMgEATAAhMwEATAAhNQAAUjUiNkAAUwAhN0AAUwAhOEAAUwAhOUAATgAhBDoAAAA1AjsAAAA1CDwAAAA1CEEAAEI1Igg6QAAAAAE7QAAAAAU8QAAAAAU9QAAAAAE-QAAAAAE_QAAAAAFAQAAAAAFBQABAACEMBAAATwAgLAAASgAwLQAACQAQLgAASgAwLwEASwAhMQEATAAhOUAATgAhRQEATAAhRwAATUciSEAATgAhTAAACQAgTQAACQAgAAAAAAFRAQAAAAEBUQAAADUCAVFAAAAAAQFRQAAAAAEFEgAAdAAgEwAAdwAgTgAAdQAgTwAAdgAgVAAAAQAgAxIAAHQAIE4AAHUAIFQAAAEAIAAAAAFRAAAARwILEgAAZAAwEwAAaQAwTgAAZQAwTwAAZgAwUAAAZwAgUQAAaAAwUgAAaAAwUwAAaAAwVAAAaAAwVQAAagAwVgAAawAwCS8BAAAAATEBAAAAATIBAAAAATMBAAAAATUAAAA1AjZAAAAAATdAAAAAAThAAAAAATlAAAAAAQIAAAAFACASAABvACADAAAABQAgEgAAbwAgEwAAbgAgAQsAAHMAMA4DAABUACAsAABRADAtAAADABAuAABRADAvAQAAAAEwAQBLACExAQBMACEyAQBMACEzAQAAAAE1AABSNSI2QABTACE3QABTACE4QABTACE5QABOACECAAAABQAgCwAAbgAgAgAAAGwAIAsAAG0AIA0sAABrADAtAABsABAuAABrADAvAQBLACEwAQBLACExAQBMACEyAQBMACEzAQBMACE1AABSNSI2QABTACE3QABTACE4QABTACE5QABOACENLAAAawAwLQAAbAAQLgAAawAwLwEASwAhMAEASwAhMQEATAAhMgEATAAhMwEATAAhNQAAUjUiNkAAUwAhN0AAUwAhOEAAUwAhOUAATgAhCS8BAFkAITEBAFkAITIBAFkAITMBAFkAITUAAFo1IjZAAFsAITdAAFsAIThAAFsAITlAAFwAIQkvAQBZACExAQBZACEyAQBZACEzAQBZACE1AABaNSI2QABbACE3QABbACE4QABbACE5QABcACEJLwEAAAABMQEAAAABMgEAAAABMwEAAAABNQAAADUCNkAAAAABN0AAAAABOEAAAAABOUAAAAABBBIAAGQAME4AAGUAMFAAAGcAIFQAAGgAMAABBAAAcQAgCS8BAAAAATEBAAAAATIBAAAAATMBAAAAATUAAAA1AjZAAAAAATdAAAAAAThAAAAAATlAAAAAAQYvAQAAAAExAQAAAAE5QAAAAAFFAQAAAAFHAAAARwJIQAAAAAECAAAAAQAgEgAAdAAgAwAAAAkAIBIAAHQAIBMAAHgAIAgAAAAJACALAAB4ACAvAQBZACExAQBZACE5QABcACFFAQBZACFHAABiRyJIQABcACEGLwEAWQAhMQEAWQAhOUAAXAAhRQEAWQAhRwAAYkciSEAAXAAhAgQGAgUAAwEDAAEBBAcAAAAAAwUACBgACRkACgAAAAMFAAgYAAkZAAoBAwABAQMAAQMFAA8YABAZABEAAAADBQAPGAAQGQARBgIBBwgBCAsBCQwBCg0BDA8BDREEDhIFDxQBEBYEERcGFBgBFRkBFhoEGh0HGx4LHB8CHSACHiECHyICICMCISUCIicEIygMJCoCJSwEJi0NJy4CKC8CKTAEKjMOKzQS"
 }
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
@@ -70,8 +70,8 @@ export interface PrismaClientConstructor {
    * const prisma = new PrismaClient({
    *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
    * })
-   * // Fetch zero or more Users
-   * const users = await prisma.user.findMany()
+   * // Fetch zero or more Merchants
+   * const merchants = await prisma.merchant.findMany()
    * ```
    * 
    * Read more in our [docs](https://pris.ly/d/client).
@@ -94,8 +94,8 @@ export interface PrismaClientConstructor {
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * // Fetch zero or more Merchants
+ * const merchants = await prisma.merchant.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -188,7 +188,25 @@ export interface PrismaClient<
     extArgs: ExtArgs
   }>>
 
-    
+      /**
+   * `prisma.merchant`: Exposes CRUD operations for the **Merchant** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Merchants
+    * const merchants = await prisma.merchant.findMany()
+    * ```
+    */
+  get merchant(): Prisma.MerchantDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.apiKey`: Exposes CRUD operations for the **ApiKey** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ApiKeys
+    * const apiKeys = await prisma.apiKey.findMany()
+    * ```
+    */
+  get apiKey(): Prisma.ApiKeyDelegate<ExtArgs, { omit: OmitOpts }>;
 }
 
 export function getPrismaClientClass(): PrismaClientConstructor {

@@ -4,6 +4,7 @@
   "description": "PayFlow Payment Engine API",
   "main": "dist/server.js",
   "scripts": {
+    "merchant:bootstrap": "tsx src/scripts/bootstrap-merchant.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",

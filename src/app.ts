@@ -8,6 +8,7 @@ import { env } from "./config/env";
 import { logger } from "./config/logger";
 
 import { healthRouter } from "./modules/health/health.routes";
+import { merchantsRouter } from "./modules/merchants/merchants.routes";
 import { notFoundHandler } from "./common/middleware/not-found";
 import { errorHandler } from "./common/middleware/error-handler";
 
@@ -66,6 +67,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use(`${env.API_PREFIX}/health`, healthRouter);
+app.use(`${env.API_PREFIX}/merchants`, merchantsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

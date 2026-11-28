@@ -8,4 +8,6 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/Merchant'
+export type * from './models/ApiKey'
 export type * from './commonInputTypes'
