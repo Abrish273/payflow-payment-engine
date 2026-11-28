@@ -1,16 +1,18 @@
 import { randomBytes } from "node:crypto";
+import { Prisma } from "../../generated/prisma/client";
 import { paymentsRepository } from "./payments.repository";
 import type { CreatePaymentInput, ListPaymentsInput } from "./payments.validation";
 import { AppError } from "../../common/errors/app-error";
 import { serializePayment } from "./payments.serializer";
-import { providersService } from "../providers/providers.service";
+import { idempotencyService } from "../idempotency/idempotency.service";
+import { idempotencyRepository } from "../idempotency/idempotency.repository";
 
 function generatePaymentReference(): string {
   return `PF-${randomBytes(8).toString("hex").toUpperCase()}`;
 }
 
 export const paymentsService = {
-  async create(merchantId: string, input: CreatePaymentInput) {
+  async create(merchantId: string, input: CreatePaymentInput, key: string) {
     if (!Number.isSafeInteger(input.amountMinor)) {
       throw new AppError(
         "Amount must be a safe integer",
@@ -19,88 +21,62 @@ export const paymentsService = {
       );
     }
 
-    const payment = await paymentsRepository.create({
-      reference: generatePaymentReference(),
-      amountMinor: BigInt(input.amountMinor),
-      currency: input.currency,
-      paymentMethod: input.paymentMethod,
-      provider: input.provider,
-      status: "CREATED",
-      merchant: {
-        connect: { id: merchantId },
+    const requestHash = idempotencyService.createHash(input);
+
+    const reservation = await idempotencyService.reserve({
+      merchantId,
+      key,
+      requestHash,
+      paymentData: {
+        reference: generatePaymentReference(),
+        amountMinor: BigInt(input.amountMinor),
+        currency: input.currency,
+        paymentMethod: input.paymentMethod,
+        provider: input.provider,
+        status: "CREATED",
+        merchant: {
+          connect: { id: merchantId },
+        },
+        customerId: input.customerId,
+        customerEmail: input.customerEmail,
+        description: input.description,
+        metadata: input.metadata as Prisma.InputJsonValue,
       },
-      customerId: input.customerId,
-      customerEmail: input.customerEmail,
-      description: input.description,
-      metadata: input.metadata as any,
     });
 
-    await paymentsRepository.updatePaymentStatus(payment.id, "PROCESSING");
-
-    const attempt = await paymentsRepository.createAttempt({
-      paymentId: payment.id,
-      attemptNumber: 1,
-      provider: input.provider,
-      status: "PROCESSING",
-    });
-
-    try {
-      const result = await providersService.initiate(input.provider, {
-        paymentId: payment.id,
-        reference: payment.reference,
-        amountMinor: payment.amountMinor,
-        currency: payment.currency,
-        paymentMethod: payment.paymentMethod,
-        customerId: payment.customerId,
-        customerEmail: payment.customerEmail,
-        description: payment.description,
-      });
-
-      const paymentStatus = {
-        SUCCEEDED: "SUCCEEDED",
-        FAILED: "FAILED",
-        PENDING: "PENDING",
-      } as const;
-
-      const attemptStatus = {
-        SUCCEEDED: "SUCCEEDED",
-        FAILED: "FAILED",
-        PENDING: "PROCESSING",
-      } as const;
-
-      await paymentsRepository.updateAttempt(attempt.id, {
-        status: attemptStatus[result.status],
-        providerReference: result.providerReference,
-        errorCode: result.errorCode,
-        errorMessage: result.errorMessage,
-        completedAt: result.status === "PENDING" ? undefined : new Date(),
-      });
-
-      await paymentsRepository.updatePaymentStatus(
-        payment.id,
-        paymentStatus[result.status],
-      );
-    } catch (error) {
-      await paymentsRepository.updateAttempt(attempt.id, {
-        status: "FAILED",
-        errorCode:
-          error instanceof AppError ? error.code : "PROVIDER_PROCESSING_ERROR",
-        errorMessage:
-          error instanceof Error
-            ? error.message
-            : "Provider processing failed",
-        completedAt: new Date(),
-      });
-
-      await paymentsRepository.updatePaymentStatus(payment.id, "FAILED");
+    if (reservation.replay) {
+      return {
+        replay: true,
+        status: reservation.responseStatus,
+        data: reservation.response,
+      };
     }
 
-    const updatedPayment = await paymentsRepository.findById(
+    const { payment, idempotency } = reservation;
+
+    const createdPayment = await paymentsRepository.findById(
       payment.id,
       merchantId,
     );
 
-    return serializePayment(updatedPayment);
+    if (!createdPayment) {
+      throw new Error("Created payment could not be retrieved");
+    }
+
+    const response = serializePayment(createdPayment);
+
+    await idempotencyRepository.complete(
+      idempotency.id,
+      payment.id,
+      response as Prisma.InputJsonValue,
+      202,
+    );
+
+    return {
+      replay: false,
+      status: 202,
+      data: response,
+    };
   },
 
   async getById(paymentId: string, merchantId: string) {

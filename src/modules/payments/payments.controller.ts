@@ -34,14 +34,33 @@ export const createPayment = asyncHandler(
   async (req: Request, res: Response) => {
     const input = validateSchema(createPaymentSchema, req.body);
 
-    const payment = await paymentsService.create(
+    const idempotencyKey = req.header("Idempotency-Key");
+
+    if (
+      !idempotencyKey ||
+      idempotencyKey.length > 128 ||
+      !/^[A-Za-z0-9._:-]+$/.test(idempotencyKey)
+    ) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: "INVALID_IDEMPOTENCY_KEY",
+          message: "A valid Idempotency-Key header is required",
+        },
+      });
+      return;
+    }
+
+    const result = await paymentsService.create(
       req.merchant!.id,
       input,
+      idempotencyKey,
     );
 
-    res.status(201).json({
+    res.status(result.status).json({
       success: true,
-      data: payment,
+      message: "Payment accepted for processing",
+      data: result.data,
     });
   },
 );

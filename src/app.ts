@@ -11,6 +11,8 @@ import { healthRouter } from "./modules/health/health.routes";
 import { merchantsRouter } from "./modules/merchants/merchants.routes";
 import paymentsRouter from "./modules/payments/payments.routes";
 import { providersRouter } from "./modules/providers/providers.routes";
+import refundsRouter from "./modules/refunds/refunds.routes";
+import webhooksRouter from "./modules/webhooks/webhooks.routes";
 
 import { notFoundHandler } from "./common/middleware/not-found";
 import { errorHandler } from "./common/middleware/error-handler";
@@ -73,6 +75,8 @@ app.use(`${env.API_PREFIX}/health`, healthRouter);
 app.use(`${env.API_PREFIX}/merchants`, merchantsRouter);
 app.use(`${env.API_PREFIX}/payments`, paymentsRouter);
 app.use(`${env.API_PREFIX}/providers`, providersRouter);
+app.use(`${env.API_PREFIX}/webhooks`, webhooksRouter);
+app.use(`${env.API_PREFIX}`, refundsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

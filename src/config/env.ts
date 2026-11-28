@@ -10,6 +10,15 @@ export interface Env {
   DATABASE_URL: string;
   REDIS_URL: string;
   LOG_LEVEL: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
+  PAYMENT_QUEUE_NAME: string;
+  OUTBOX_BATCH_SIZE: number;
+  OUTBOX_POLL_INTERVAL_MS: number;
+  PAYMENT_WORKER_CONCURRENCY: number;
+  RECONCILIATION_PENDING_THRESHOLD_MS: number;
+  WEBHOOK_QUEUE_NAME: string;
+  WEBHOOK_POLL_INTERVAL_MS: number;
+  WEBHOOK_WORKER_CONCURRENCY: number;
+  WEBHOOK_SECRET_ENCRYPTION_KEY: string;
 }
 
 export const envSchema = Joi.object<Env>({
@@ -52,6 +61,21 @@ export const envSchema = Joi.object<Env>({
   LOG_LEVEL: Joi.string()
     .valid("fatal", "error", "warn", "info", "debug", "trace", "silent")
     .default("info"),
+
+  PAYMENT_QUEUE_NAME: Joi.string().trim().default("payment-processing"),
+  OUTBOX_BATCH_SIZE: Joi.number().integer().min(1).max(500).default(50),
+  OUTBOX_POLL_INTERVAL_MS: Joi.number().integer().min(100).default(2000),
+  PAYMENT_WORKER_CONCURRENCY: Joi.number().integer().min(1).max(100).default(5),
+  RECONCILIATION_PENDING_THRESHOLD_MS: Joi.number()
+    .integer()
+    .min(1000)
+    .default(60_000),
+  WEBHOOK_QUEUE_NAME: Joi.string().trim().default("webhook-delivery"),
+  WEBHOOK_POLL_INTERVAL_MS: Joi.number().integer().min(100).default(2000),
+  WEBHOOK_WORKER_CONCURRENCY: Joi.number().integer().min(1).max(100).default(10),
+  WEBHOOK_SECRET_ENCRYPTION_KEY: Joi.string()
+    .trim()
+    .default("payflow-dev-webhook-secret-key-32b"),
 });
 
 export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {

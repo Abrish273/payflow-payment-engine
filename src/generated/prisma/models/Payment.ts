@@ -28,10 +28,14 @@ export type AggregatePayment = {
 
 export type PaymentAvgAggregateOutputType = {
   amountMinor: number | null
+  refundedAmountMinor: number | null
+  reservedRefundMinor: number | null
 }
 
 export type PaymentSumAggregateOutputType = {
   amountMinor: bigint | null
+  refundedAmountMinor: bigint | null
+  reservedRefundMinor: bigint | null
 }
 
 export type PaymentMinAggregateOutputType = {
@@ -39,6 +43,8 @@ export type PaymentMinAggregateOutputType = {
   merchantId: string | null
   reference: string | null
   amountMinor: bigint | null
+  refundedAmountMinor: bigint | null
+  reservedRefundMinor: bigint | null
   currency: string | null
   paymentMethod: $Enums.PaymentMethod | null
   provider: $Enums.PaymentProvider | null
@@ -55,6 +61,8 @@ export type PaymentMaxAggregateOutputType = {
   merchantId: string | null
   reference: string | null
   amountMinor: bigint | null
+  refundedAmountMinor: bigint | null
+  reservedRefundMinor: bigint | null
   currency: string | null
   paymentMethod: $Enums.PaymentMethod | null
   provider: $Enums.PaymentProvider | null
@@ -71,6 +79,8 @@ export type PaymentCountAggregateOutputType = {
   merchantId: number
   reference: number
   amountMinor: number
+  refundedAmountMinor: number
+  reservedRefundMinor: number
   currency: number
   paymentMethod: number
   provider: number
@@ -87,10 +97,14 @@ export type PaymentCountAggregateOutputType = {
 
 export type PaymentAvgAggregateInputType = {
   amountMinor?: true
+  refundedAmountMinor?: true
+  reservedRefundMinor?: true
 }
 
 export type PaymentSumAggregateInputType = {
   amountMinor?: true
+  refundedAmountMinor?: true
+  reservedRefundMinor?: true
 }
 
 export type PaymentMinAggregateInputType = {
@@ -98,6 +112,8 @@ export type PaymentMinAggregateInputType = {
   merchantId?: true
   reference?: true
   amountMinor?: true
+  refundedAmountMinor?: true
+  reservedRefundMinor?: true
   currency?: true
   paymentMethod?: true
   provider?: true
@@ -114,6 +130,8 @@ export type PaymentMaxAggregateInputType = {
   merchantId?: true
   reference?: true
   amountMinor?: true
+  refundedAmountMinor?: true
+  reservedRefundMinor?: true
   currency?: true
   paymentMethod?: true
   provider?: true
@@ -130,6 +148,8 @@ export type PaymentCountAggregateInputType = {
   merchantId?: true
   reference?: true
   amountMinor?: true
+  refundedAmountMinor?: true
+  reservedRefundMinor?: true
   currency?: true
   paymentMethod?: true
   provider?: true
@@ -234,6 +254,8 @@ export type PaymentGroupByOutputType = {
   merchantId: string
   reference: string
   amountMinor: bigint
+  refundedAmountMinor: bigint
+  reservedRefundMinor: bigint
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -274,6 +296,8 @@ export type PaymentWhereInput = {
   merchantId?: Prisma.UuidFilter<"Payment"> | string
   reference?: Prisma.StringFilter<"Payment"> | string
   amountMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
   currency?: Prisma.StringFilter<"Payment"> | string
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFilter<"Payment"> | $Enums.PaymentProvider
@@ -285,6 +309,7 @@ export type PaymentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   attempts?: Prisma.PaymentAttemptListRelationFilter
+  refunds?: Prisma.RefundListRelationFilter
   merchant?: Prisma.XOR<Prisma.MerchantScalarRelationFilter, Prisma.MerchantWhereInput>
 }
 
@@ -293,6 +318,8 @@ export type PaymentOrderByWithRelationInput = {
   merchantId?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   provider?: Prisma.SortOrder
@@ -304,6 +331,7 @@ export type PaymentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   attempts?: Prisma.PaymentAttemptOrderByRelationAggregateInput
+  refunds?: Prisma.RefundOrderByRelationAggregateInput
   merchant?: Prisma.MerchantOrderByWithRelationInput
 }
 
@@ -316,6 +344,8 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   merchantId?: Prisma.UuidFilter<"Payment"> | string
   amountMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
   currency?: Prisma.StringFilter<"Payment"> | string
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFilter<"Payment"> | $Enums.PaymentProvider
@@ -327,6 +357,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   attempts?: Prisma.PaymentAttemptListRelationFilter
+  refunds?: Prisma.RefundListRelationFilter
   merchant?: Prisma.XOR<Prisma.MerchantScalarRelationFilter, Prisma.MerchantWhereInput>
 }, "id" | "reference" | "merchantId_reference">
 
@@ -335,6 +366,8 @@ export type PaymentOrderByWithAggregationInput = {
   merchantId?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   provider?: Prisma.SortOrder
@@ -360,6 +393,8 @@ export type PaymentScalarWhereWithAggregatesInput = {
   merchantId?: Prisma.UuidWithAggregatesFilter<"Payment"> | string
   reference?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   amountMinor?: Prisma.BigIntWithAggregatesFilter<"Payment"> | bigint | number
+  refundedAmountMinor?: Prisma.BigIntWithAggregatesFilter<"Payment"> | bigint | number
+  reservedRefundMinor?: Prisma.BigIntWithAggregatesFilter<"Payment"> | bigint | number
   currency?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Payment"> | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderWithAggregatesFilter<"Payment"> | $Enums.PaymentProvider
@@ -376,6 +411,8 @@ export type PaymentCreateInput = {
   id?: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -387,6 +424,7 @@ export type PaymentCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutPaymentInput
   merchant: Prisma.MerchantCreateNestedOneWithoutPaymentsInput
 }
 
@@ -395,6 +433,8 @@ export type PaymentUncheckedCreateInput = {
   merchantId: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -406,12 +446,15 @@ export type PaymentUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -423,6 +466,7 @@ export type PaymentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutPaymentNestedInput
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPaymentsNestedInput
 }
 
@@ -431,6 +475,8 @@ export type PaymentUncheckedUpdateInput = {
   merchantId?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -442,6 +488,7 @@ export type PaymentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentCreateManyInput = {
@@ -449,6 +496,8 @@ export type PaymentCreateManyInput = {
   merchantId: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -465,6 +514,8 @@ export type PaymentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -482,6 +533,8 @@ export type PaymentUncheckedUpdateManyInput = {
   merchantId?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -514,6 +567,8 @@ export type PaymentCountOrderByAggregateInput = {
   merchantId?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   provider?: Prisma.SortOrder
@@ -528,6 +583,8 @@ export type PaymentCountOrderByAggregateInput = {
 
 export type PaymentAvgOrderByAggregateInput = {
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
 }
 
 export type PaymentMaxOrderByAggregateInput = {
@@ -535,6 +592,8 @@ export type PaymentMaxOrderByAggregateInput = {
   merchantId?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   provider?: Prisma.SortOrder
@@ -551,6 +610,8 @@ export type PaymentMinOrderByAggregateInput = {
   merchantId?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   provider?: Prisma.SortOrder
@@ -564,6 +625,8 @@ export type PaymentMinOrderByAggregateInput = {
 
 export type PaymentSumOrderByAggregateInput = {
   amountMinor?: Prisma.SortOrder
+  refundedAmountMinor?: Prisma.SortOrder
+  reservedRefundMinor?: Prisma.SortOrder
 }
 
 export type PaymentScalarRelationFilter = {
@@ -651,10 +714,26 @@ export type PaymentUpdateOneRequiredWithoutAttemptsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutAttemptsInput, Prisma.PaymentUpdateWithoutAttemptsInput>, Prisma.PaymentUncheckedUpdateWithoutAttemptsInput>
 }
 
+export type PaymentCreateNestedOneWithoutRefundsInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutRefundsInput, Prisma.PaymentUncheckedCreateWithoutRefundsInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRefundsInput
+  connect?: Prisma.PaymentWhereUniqueInput
+}
+
+export type PaymentUpdateOneRequiredWithoutRefundsNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutRefundsInput, Prisma.PaymentUncheckedCreateWithoutRefundsInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutRefundsInput
+  upsert?: Prisma.PaymentUpsertWithoutRefundsInput
+  connect?: Prisma.PaymentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutRefundsInput, Prisma.PaymentUpdateWithoutRefundsInput>, Prisma.PaymentUncheckedUpdateWithoutRefundsInput>
+}
+
 export type PaymentCreateWithoutMerchantInput = {
   id?: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -666,12 +745,15 @@ export type PaymentCreateWithoutMerchantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUncheckedCreateWithoutMerchantInput = {
   id?: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -683,6 +765,7 @@ export type PaymentUncheckedCreateWithoutMerchantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentCreateOrConnectWithoutMerchantInput = {
@@ -719,6 +802,8 @@ export type PaymentScalarWhereInput = {
   merchantId?: Prisma.UuidFilter<"Payment"> | string
   reference?: Prisma.StringFilter<"Payment"> | string
   amountMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFilter<"Payment"> | bigint | number
   currency?: Prisma.StringFilter<"Payment"> | string
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFilter<"Payment"> | $Enums.PaymentProvider
@@ -735,6 +820,8 @@ export type PaymentCreateWithoutAttemptsInput = {
   id?: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -745,6 +832,7 @@ export type PaymentCreateWithoutAttemptsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  refunds?: Prisma.RefundCreateNestedManyWithoutPaymentInput
   merchant: Prisma.MerchantCreateNestedOneWithoutPaymentsInput
 }
 
@@ -753,6 +841,8 @@ export type PaymentUncheckedCreateWithoutAttemptsInput = {
   merchantId: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -763,6 +853,7 @@ export type PaymentUncheckedCreateWithoutAttemptsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentCreateOrConnectWithoutAttemptsInput = {
@@ -785,6 +876,8 @@ export type PaymentUpdateWithoutAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -795,6 +888,7 @@ export type PaymentUpdateWithoutAttemptsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refunds?: Prisma.RefundUpdateManyWithoutPaymentNestedInput
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPaymentsNestedInput
 }
 
@@ -803,6 +897,8 @@ export type PaymentUncheckedUpdateWithoutAttemptsInput = {
   merchantId?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -813,12 +909,111 @@ export type PaymentUncheckedUpdateWithoutAttemptsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutPaymentNestedInput
+}
+
+export type PaymentCreateWithoutRefundsInput = {
+  id?: string
+  reference: string
+  amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
+  currency: string
+  paymentMethod: $Enums.PaymentMethod
+  provider: $Enums.PaymentProvider
+  status?: $Enums.PaymentStatus
+  customerId?: string | null
+  customerEmail?: string | null
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentInput
+  merchant: Prisma.MerchantCreateNestedOneWithoutPaymentsInput
+}
+
+export type PaymentUncheckedCreateWithoutRefundsInput = {
+  id?: string
+  merchantId: string
+  reference: string
+  amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
+  currency: string
+  paymentMethod: $Enums.PaymentMethod
+  provider: $Enums.PaymentProvider
+  status?: $Enums.PaymentStatus
+  customerId?: string | null
+  customerEmail?: string | null
+  description?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentInput
+}
+
+export type PaymentCreateOrConnectWithoutRefundsInput = {
+  where: Prisma.PaymentWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutRefundsInput, Prisma.PaymentUncheckedCreateWithoutRefundsInput>
+}
+
+export type PaymentUpsertWithoutRefundsInput = {
+  update: Prisma.XOR<Prisma.PaymentUpdateWithoutRefundsInput, Prisma.PaymentUncheckedUpdateWithoutRefundsInput>
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutRefundsInput, Prisma.PaymentUncheckedCreateWithoutRefundsInput>
+  where?: Prisma.PaymentWhereInput
+}
+
+export type PaymentUpdateToOneWithWhereWithoutRefundsInput = {
+  where?: Prisma.PaymentWhereInput
+  data: Prisma.XOR<Prisma.PaymentUpdateWithoutRefundsInput, Prisma.PaymentUncheckedUpdateWithoutRefundsInput>
+}
+
+export type PaymentUpdateWithoutRefundsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentNestedInput
+  merchant?: Prisma.MerchantUpdateOneRequiredWithoutPaymentsNestedInput
+}
+
+export type PaymentUncheckedUpdateWithoutRefundsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  merchantId?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentCreateManyMerchantInput = {
   id?: string
   reference: string
   amountMinor: bigint | number
+  refundedAmountMinor?: bigint | number
+  reservedRefundMinor?: bigint | number
   currency: string
   paymentMethod: $Enums.PaymentMethod
   provider: $Enums.PaymentProvider
@@ -835,6 +1030,8 @@ export type PaymentUpdateWithoutMerchantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -846,12 +1043,15 @@ export type PaymentUpdateWithoutMerchantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutMerchantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -863,12 +1063,15 @@ export type PaymentUncheckedUpdateWithoutMerchantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateManyWithoutMerchantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  refundedAmountMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  reservedRefundMinor?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
@@ -888,10 +1091,12 @@ export type PaymentUncheckedUpdateManyWithoutMerchantInput = {
 
 export type PaymentCountOutputType = {
   attempts: number
+  refunds: number
 }
 
 export type PaymentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attempts?: boolean | PaymentCountOutputTypeCountAttemptsArgs
+  refunds?: boolean | PaymentCountOutputTypeCountRefundsArgs
 }
 
 /**
@@ -911,12 +1116,21 @@ export type PaymentCountOutputTypeCountAttemptsArgs<ExtArgs extends runtime.Type
   where?: Prisma.PaymentAttemptWhereInput
 }
 
+/**
+ * PaymentCountOutputType without action
+ */
+export type PaymentCountOutputTypeCountRefundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RefundWhereInput
+}
+
 
 export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   merchantId?: boolean
   reference?: boolean
   amountMinor?: boolean
+  refundedAmountMinor?: boolean
+  reservedRefundMinor?: boolean
   currency?: boolean
   paymentMethod?: boolean
   provider?: boolean
@@ -928,6 +1142,7 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   attempts?: boolean | Prisma.Payment$attemptsArgs<ExtArgs>
+  refunds?: boolean | Prisma.Payment$refundsArgs<ExtArgs>
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payment"]>
@@ -937,6 +1152,8 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   merchantId?: boolean
   reference?: boolean
   amountMinor?: boolean
+  refundedAmountMinor?: boolean
+  reservedRefundMinor?: boolean
   currency?: boolean
   paymentMethod?: boolean
   provider?: boolean
@@ -955,6 +1172,8 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   merchantId?: boolean
   reference?: boolean
   amountMinor?: boolean
+  refundedAmountMinor?: boolean
+  reservedRefundMinor?: boolean
   currency?: boolean
   paymentMethod?: boolean
   provider?: boolean
@@ -973,6 +1192,8 @@ export type PaymentSelectScalar = {
   merchantId?: boolean
   reference?: boolean
   amountMinor?: boolean
+  refundedAmountMinor?: boolean
+  reservedRefundMinor?: boolean
   currency?: boolean
   paymentMethod?: boolean
   provider?: boolean
@@ -985,9 +1206,10 @@ export type PaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "merchantId" | "reference" | "amountMinor" | "currency" | "paymentMethod" | "provider" | "status" | "customerId" | "customerEmail" | "description" | "metadata" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "merchantId" | "reference" | "amountMinor" | "refundedAmountMinor" | "reservedRefundMinor" | "currency" | "paymentMethod" | "provider" | "status" | "customerId" | "customerEmail" | "description" | "metadata" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attempts?: boolean | Prisma.Payment$attemptsArgs<ExtArgs>
+  refunds?: boolean | Prisma.Payment$refundsArgs<ExtArgs>
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1002,6 +1224,7 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Payment"
   objects: {
     attempts: Prisma.$PaymentAttemptPayload<ExtArgs>[]
+    refunds: Prisma.$RefundPayload<ExtArgs>[]
     merchant: Prisma.$MerchantPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1009,6 +1232,8 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     merchantId: string
     reference: string
     amountMinor: bigint
+    refundedAmountMinor: bigint
+    reservedRefundMinor: bigint
     currency: string
     paymentMethod: $Enums.PaymentMethod
     provider: $Enums.PaymentProvider
@@ -1414,6 +1639,7 @@ readonly fields: PaymentFieldRefs;
 export interface Prisma__PaymentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   attempts<T extends Prisma.Payment$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  refunds<T extends Prisma.Payment$refundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$refundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   merchant<T extends Prisma.MerchantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MerchantDefaultArgs<ExtArgs>>): Prisma.Prisma__MerchantClient<runtime.Types.Result.GetResult<Prisma.$MerchantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1448,6 +1674,8 @@ export interface PaymentFieldRefs {
   readonly merchantId: Prisma.FieldRef<"Payment", 'String'>
   readonly reference: Prisma.FieldRef<"Payment", 'String'>
   readonly amountMinor: Prisma.FieldRef<"Payment", 'BigInt'>
+  readonly refundedAmountMinor: Prisma.FieldRef<"Payment", 'BigInt'>
+  readonly reservedRefundMinor: Prisma.FieldRef<"Payment", 'BigInt'>
   readonly currency: Prisma.FieldRef<"Payment", 'String'>
   readonly paymentMethod: Prisma.FieldRef<"Payment", 'PaymentMethod'>
   readonly provider: Prisma.FieldRef<"Payment", 'PaymentProvider'>
@@ -1880,6 +2108,30 @@ export type Payment$attemptsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PaymentAttemptScalarFieldEnum | Prisma.PaymentAttemptScalarFieldEnum[]
+}
+
+/**
+ * Payment.refunds
+ */
+export type Payment$refundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Refund
+   */
+  select?: Prisma.RefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Refund
+   */
+  omit?: Prisma.RefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefundInclude<ExtArgs> | null
+  where?: Prisma.RefundWhereInput
+  orderBy?: Prisma.RefundOrderByWithRelationInput | Prisma.RefundOrderByWithRelationInput[]
+  cursor?: Prisma.RefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RefundScalarFieldEnum | Prisma.RefundScalarFieldEnum[]
 }
 
 /**

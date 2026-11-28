@@ -4,6 +4,8 @@ import { PaymentProviderAdapter } from "../providers.interface";
 import {
   ProviderPaymentRequest,
   ProviderPaymentResult,
+  ProviderRefundRequest,
+  ProviderRefundResult,
   ProviderInfo,
 } from "../providers.types";
 
@@ -28,6 +30,15 @@ export class MockTelebirrAdapter implements PaymentProviderAdapter {
     return {
       status: "SUCCEEDED",
       providerReference: `TEL-${request.reference}`,
+    };
+  }
+
+  async initiateRefund(
+    request: ProviderRefundRequest
+  ): Promise<ProviderRefundResult> {
+    return {
+      status: "SUCCEEDED",
+      providerReference: `TEL-REF-${request.refundReference}`,
     };
   }
 }

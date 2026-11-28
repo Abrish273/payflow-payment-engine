@@ -4,6 +4,8 @@ import { PaymentProviderAdapter } from "../providers.interface";
 import {
   ProviderPaymentRequest,
   ProviderPaymentResult,
+  ProviderRefundRequest,
+  ProviderRefundResult,
   ProviderInfo,
 } from "../providers.types";
 
@@ -25,6 +27,15 @@ export class MockBankAdapter implements PaymentProviderAdapter {
     return {
       status: "SUCCEEDED",
       providerReference: `BNK-${request.reference}`,
+    };
+  }
+
+  async initiateRefund(
+    request: ProviderRefundRequest
+  ): Promise<ProviderRefundResult> {
+    return {
+      status: "SUCCEEDED",
+      providerReference: `BNK-REF-${request.refundReference}`,
     };
   }
 }

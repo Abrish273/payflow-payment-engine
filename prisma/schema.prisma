@@ -24,8 +24,11 @@ model Merchant {
   email     String         @unique
   status    MerchantStatus @default(ACTIVE)
 
-  apiKeys  ApiKey[]
-  payments Payment[]
+  apiKeys         ApiKey[]
+  payments        Payment[]
+  refunds         Refund[]
+  idempotencyKeys IdempotencyKey[]
+  webhookEndpoints WebhookEndpoint[]
 
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
@@ -93,8 +96,10 @@ model Payment {
   merchantId       String          @db.Uuid
   reference       String          @unique
 
-  amountMinor      BigInt
-  currency         String         @db.VarChar(3)
+  amountMinor         BigInt
+  refundedAmountMinor BigInt        @default(0)
+  reservedRefundMinor BigInt        @default(0)
+  currency            String        @db.VarChar(3)
 
   paymentMethod    PaymentMethod
   provider         PaymentProvider
@@ -107,6 +112,7 @@ model Payment {
   metadata         Json?
 
   attempts         PaymentAttempt[]
+  refunds          Refund[]
 
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
@@ -139,4 +145,223 @@ model PaymentAttempt {
   @@unique([paymentId, attemptNumber])
   @@index([provider, providerReference])
   @@index([paymentId, startedAt])
+}
+
+enum IdempotencyStatus {
+  PROCESSING
+  COMPLETED
+}
+
+model IdempotencyKey {
+  id             String            @id @default(uuid())
+  merchantId     String            @db.Uuid
+  key            String
+  requestHash    String
+  status         IdempotencyStatus @default(PROCESSING)
+
+  paymentId      String?
+  response       Json?
+  responseStatus Int?
+
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  expiresAt      DateTime
+
+  merchant       Merchant          @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@unique([merchantId, key])
+  @@index([expiresAt])
+  @@index([merchantId, status])
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+enum RefundAttemptStatus {
+  CREATED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  UNKNOWN
+}
+
+model Refund {
+  id                 String       @id @default(uuid())
+  paymentId          String
+  merchantId         String       @db.Uuid
+
+  reference          String       @unique
+  amountMinor        BigInt
+  currency           String       @db.VarChar(3)
+
+  reason             String?
+  status             RefundStatus @default(REQUESTED)
+
+  providerReference  String?
+  failureCode        String?
+  failureMessage     String?
+
+  attempts           RefundAttempt[]
+
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  payment            Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  merchant           Merchant     @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@unique([merchantId, reference])
+  @@index([merchantId, createdAt])
+  @@index([paymentId, status])
+}
+
+model RefundAttempt {
+  id                String             @id @default(uuid())
+  refundId          String
+  attemptNumber     Int
+
+  provider          PaymentProvider
+  status            RefundAttemptStatus @default(CREATED)
+
+  providerReference String?
+  errorCode         String?
+  errorMessage      String?
+
+  startedAt         DateTime           @default(now())
+  completedAt       DateTime?
+
+  refund            Refund             @relation(fields: [refundId], references: [id], onDelete: Cascade)
+
+  @@unique([refundId, attemptNumber])
+  @@index([provider, providerReference])
+}
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid())
+  aggregateType String
+  aggregateId   String
+  eventType     String
+  payload       Json
+
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+
+  availableAt   DateTime     @default(now())
+  lockedAt      DateTime?
+  processedAt   DateTime?
+  lastError     String?
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([status, availableAt])
+  @@index([aggregateType, aggregateId])
+}
+
+enum WebhookEventStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum WebhookDeliveryStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+enum WebhookEndpointStatus {
+  ACTIVE
+  DISABLED
+}
+
+model WebhookEndpoint {
+  id               String                @id @default(uuid())
+  merchantId       String                @db.Uuid
+  url              String
+  description      String?
+  secret           String
+  subscribedEvents String[]
+  status           WebhookEndpointStatus @default(ACTIVE)
+
+  deliveries     WebhookDelivery[]
+
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  merchant       Merchant              @relation(fields: [merchantId], references: [id])
+
+  @@index([merchantId, status])
+}
+model WebhookEvent {
+  id          String             @id @default(uuid())
+  eventType   String
+  aggregateId String
+  payload     Json
+  status      WebhookEventStatus @default(PENDING)
+
+  deliveries  WebhookDelivery[]
+
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([aggregateId])
+  @@index([status, createdAt])
+}
+model WebhookDelivery {
+  id              String                @id @default(uuid())
+  eventId         String
+  endpointId      String
+
+  status          WebhookDeliveryStatus @default(PENDING)
+  attemptCount    Int                   @default(0)
+  maxAttempts     Int                   @default(6)
+
+  nextAttemptAt   DateTime              @default(now())
+  lastAttemptAt   DateTime?
+  deliveredAt     DateTime?
+
+  responseStatus  Int?
+  responseBody    String?
+  lastError       String?
+
+  event           WebhookEvent          @relation(fields: [eventId], references: [id])
+  endpoint        WebhookEndpoint       @relation(fields: [endpointId], references: [id])
+
+  attempts        WebhookAttempt[]
+
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@unique([eventId, endpointId])
+  @@index([status, nextAttemptAt])
+}
+model WebhookAttempt {
+  id             String          @id @default(uuid())
+  deliveryId     String
+
+  attemptNumber  Int
+  responseStatus Int?
+  responseBody   String?
+  errorMessage   String?
+  durationMs     Int?
+
+  attemptedAt    DateTime        @default(now())
+
+  delivery       WebhookDelivery @relation(fields: [deliveryId], references: [id])
+
+  @@unique([deliveryId, attemptNumber])
+  @@index([deliveryId, attemptedAt])
 }

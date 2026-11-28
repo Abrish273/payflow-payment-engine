@@ -19,6 +19,19 @@ export interface ProviderPaymentResult {
   errorMessage?: string;
 }
 
+export interface ProviderStatusCheckRequest {
+  paymentId: string;
+  reference: string;
+  providerReference?: string | null;
+}
+
+export interface ProviderStatusCheckResult {
+  status: "SUCCEEDED" | "FAILED" | "PENDING" | "UNKNOWN";
+  providerReference?: string;
+  errorCode?: string;
+  errorMessage?: string;
+}
+
 export interface ProviderCapabilities {
   supportedMethods: PaymentMethod[];
   supportedCurrencies: string[];
@@ -28,4 +41,22 @@ export interface ProviderInfo {
   name: PaymentProvider;
   displayName: string;
   capabilities: ProviderCapabilities;
+}
+
+
+export interface ProviderRefundRequest {
+  refundId: string;
+  refundReference: string;
+  paymentId: string;
+  providerPaymentReference?: string | null;
+  amountMinor: bigint;
+  currency: string;
+  reason?: string | null;
+}
+
+export interface ProviderRefundResult {
+  status: "SUCCEEDED" | "FAILED" | "PENDING";
+  providerReference?: string;
+  errorCode?: string;
+  errorMessage?: string;
 }

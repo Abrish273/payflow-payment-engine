@@ -1,7 +1,11 @@
 import { PaymentProvider } from "../../generated/prisma/client";
 import { AppError } from "../../common/errors/app-error";
 import { providersRegistry } from "./providers.registry";
-import { ProviderPaymentRequest } from "./providers.types";
+import {
+  ProviderPaymentRequest,
+  ProviderStatusCheckRequest,
+  ProviderStatusCheckResult,
+} from "./providers.types";
 import {
   ListProvidersQuery,
   providerNameSchema,
@@ -76,5 +80,22 @@ export const providersService = {
     }
 
     return adapter.initiatePayment(request);
+  },
+
+  async checkPaymentStatus(
+    provider: PaymentProvider,
+    request: ProviderStatusCheckRequest,
+  ): Promise<ProviderStatusCheckResult> {
+    const adapter = providersRegistry.get(provider);
+
+    if (!adapter.checkPaymentStatus) {
+      return {
+        status: "UNKNOWN",
+        errorCode: "STATUS_CHECK_NOT_SUPPORTED",
+        errorMessage: `Provider ${provider} does not support status checks`,
+      };
+    }
+
+    return adapter.checkPaymentStatus(request);
   },
 };
