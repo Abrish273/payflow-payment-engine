@@ -10,4 +10,6 @@
  */
 export type * from './models/Merchant'
 export type * from './models/ApiKey'
+export type * from './models/Payment'
+export type * from './models/PaymentAttempt'
 export type * from './commonInputTypes'

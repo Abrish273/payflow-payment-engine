@@ -25,6 +25,7 @@ model Merchant {
   status    MerchantStatus @default(ACTIVE)
 
   apiKeys  ApiKey[]
+  payments Payment[]
 
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
@@ -52,4 +53,90 @@ model ApiKey {
   @@index([merchantId])
   @@index([keyPrefix])
   @@map("api_keys")
+}
+
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  MOBILE_MONEY
+  BANK_TRANSFER
+  CARD
+  WALLET
+}
+
+enum PaymentProvider {
+  MOCK_TELEBIRR
+  MOCK_BANK
+  MOCK_CARD
+}
+
+enum PaymentAttemptStatus {
+  CREATED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  UNKNOWN
+}
+
+model Payment {
+  id               String          @id @default(uuid())
+  merchantId       String          @db.Uuid
+  reference       String          @unique
+
+  amountMinor      BigInt
+  currency         String         @db.VarChar(3)
+
+  paymentMethod    PaymentMethod
+  provider         PaymentProvider
+  status           PaymentStatus @default(CREATED)
+
+  customerId       String?
+  customerEmail    String?
+  description      String?
+
+  metadata         Json?
+
+  attempts         PaymentAttempt[]
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  merchant         Merchant       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@unique([merchantId, reference])
+  @@index([merchantId, createdAt])
+  @@index([merchantId, status, createdAt])
+  @@index([merchantId, customerId])
+}
+
+model PaymentAttempt {
+  id                String               @id @default(uuid())
+  paymentId         String
+  attemptNumber     Int
+
+  provider          PaymentProvider
+  status            PaymentAttemptStatus @default(CREATED)
+
+  providerReference String?
+  errorCode         String?
+  errorMessage      String?
+
+  startedAt         DateTime             @default(now())
+  completedAt       DateTime?
+
+  payment           Payment             @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@unique([paymentId, attemptNumber])
+  @@index([provider, providerReference])
+  @@index([paymentId, startedAt])
 }

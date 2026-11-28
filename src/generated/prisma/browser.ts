@@ -27,3 +27,13 @@ export type Merchant = Prisma.MerchantModel
  * 
  */
 export type ApiKey = Prisma.ApiKeyModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model PaymentAttempt
+ * 
+ */
+export type PaymentAttempt = Prisma.PaymentAttemptModel
