@@ -408,7 +408,10 @@ export const ModelName = {
   WebhookEndpoint: 'WebhookEndpoint',
   WebhookEvent: 'WebhookEvent',
   WebhookDelivery: 'WebhookDelivery',
-  WebhookAttempt: 'WebhookAttempt'
+  WebhookAttempt: 'WebhookAttempt',
+  ReconciliationCase: 'ReconciliationCase',
+  ReconciliationRecord: 'ReconciliationRecord',
+  MockProviderTransaction: 'MockProviderTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -424,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "merchant" | "apiKey" | "payment" | "paymentAttempt" | "idempotencyKey" | "refund" | "refundAttempt" | "outboxEvent" | "webhookEndpoint" | "webhookEvent" | "webhookDelivery" | "webhookAttempt"
+    modelProps: "merchant" | "apiKey" | "payment" | "paymentAttempt" | "idempotencyKey" | "refund" | "refundAttempt" | "outboxEvent" | "webhookEndpoint" | "webhookEvent" | "webhookDelivery" | "webhookAttempt" | "reconciliationCase" | "reconciliationRecord" | "mockProviderTransaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1316,6 +1319,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReconciliationCase: {
+      payload: Prisma.$ReconciliationCasePayload<ExtArgs>
+      fields: Prisma.ReconciliationCaseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReconciliationCaseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReconciliationCaseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>
+        }
+        findFirst: {
+          args: Prisma.ReconciliationCaseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReconciliationCaseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>
+        }
+        findMany: {
+          args: Prisma.ReconciliationCaseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>[]
+        }
+        create: {
+          args: Prisma.ReconciliationCaseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>
+        }
+        createMany: {
+          args: Prisma.ReconciliationCaseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReconciliationCaseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>[]
+        }
+        delete: {
+          args: Prisma.ReconciliationCaseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>
+        }
+        update: {
+          args: Prisma.ReconciliationCaseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>
+        }
+        deleteMany: {
+          args: Prisma.ReconciliationCaseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReconciliationCaseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReconciliationCaseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>[]
+        }
+        upsert: {
+          args: Prisma.ReconciliationCaseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationCasePayload>
+        }
+        aggregate: {
+          args: Prisma.ReconciliationCaseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReconciliationCase>
+        }
+        groupBy: {
+          args: Prisma.ReconciliationCaseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReconciliationCaseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReconciliationCaseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReconciliationCaseCountAggregateOutputType> | number
+        }
+      }
+    }
+    ReconciliationRecord: {
+      payload: Prisma.$ReconciliationRecordPayload<ExtArgs>
+      fields: Prisma.ReconciliationRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReconciliationRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReconciliationRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.ReconciliationRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReconciliationRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>
+        }
+        findMany: {
+          args: Prisma.ReconciliationRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>[]
+        }
+        create: {
+          args: Prisma.ReconciliationRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>
+        }
+        createMany: {
+          args: Prisma.ReconciliationRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReconciliationRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.ReconciliationRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>
+        }
+        update: {
+          args: Prisma.ReconciliationRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReconciliationRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReconciliationRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReconciliationRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReconciliationRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReconciliationRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.ReconciliationRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReconciliationRecord>
+        }
+        groupBy: {
+          args: Prisma.ReconciliationRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReconciliationRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReconciliationRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReconciliationRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    MockProviderTransaction: {
+      payload: Prisma.$MockProviderTransactionPayload<ExtArgs>
+      fields: Prisma.MockProviderTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MockProviderTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MockProviderTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.MockProviderTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MockProviderTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.MockProviderTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.MockProviderTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.MockProviderTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MockProviderTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.MockProviderTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>
+        }
+        update: {
+          args: Prisma.MockProviderTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.MockProviderTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MockProviderTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MockProviderTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.MockProviderTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MockProviderTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.MockProviderTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMockProviderTransaction>
+        }
+        groupBy: {
+          args: Prisma.MockProviderTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MockProviderTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MockProviderTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MockProviderTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1552,6 +1777,67 @@ export const WebhookAttemptScalarFieldEnum = {
 } as const
 
 export type WebhookAttemptScalarFieldEnum = (typeof WebhookAttemptScalarFieldEnum)[keyof typeof WebhookAttemptScalarFieldEnum]
+
+
+export const ReconciliationCaseScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  provider: 'provider',
+  status: 'status',
+  outcome: 'outcome',
+  internalStatus: 'internalStatus',
+  providerStatus: 'providerStatus',
+  internalAmount: 'internalAmount',
+  providerAmount: 'providerAmount',
+  internalCurrency: 'internalCurrency',
+  providerCurrency: 'providerCurrency',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  nextCheckAt: 'nextCheckAt',
+  lastCheckedAt: 'lastCheckedAt',
+  resolvedAt: 'resolvedAt',
+  manualReason: 'manualReason',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReconciliationCaseScalarFieldEnum = (typeof ReconciliationCaseScalarFieldEnum)[keyof typeof ReconciliationCaseScalarFieldEnum]
+
+
+export const ReconciliationRecordScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  attemptNumber: 'attemptNumber',
+  outcome: 'outcome',
+  internalStatus: 'internalStatus',
+  providerStatus: 'providerStatus',
+  internalAmount: 'internalAmount',
+  providerAmount: 'providerAmount',
+  providerReference: 'providerReference',
+  responseSnapshot: 'responseSnapshot',
+  errorMessage: 'errorMessage',
+  durationMs: 'durationMs',
+  checkedAt: 'checkedAt'
+} as const
+
+export type ReconciliationRecordScalarFieldEnum = (typeof ReconciliationRecordScalarFieldEnum)[keyof typeof ReconciliationRecordScalarFieldEnum]
+
+
+export const MockProviderTransactionScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  paymentReference: 'paymentReference',
+  providerReference: 'providerReference',
+  status: 'status',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  rawResponse: 'rawResponse',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MockProviderTransactionScalarFieldEnum = (typeof MockProviderTransactionScalarFieldEnum)[keyof typeof MockProviderTransactionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1861,6 +2147,34 @@ export type ListEnumWebhookDeliveryStatusFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'ReconciliationStatus'
+ */
+export type EnumReconciliationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ReconciliationStatus[]'
+ */
+export type ListEnumReconciliationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReconciliationOutcome'
+ */
+export type EnumReconciliationOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationOutcome'>
+    
+
+
+/**
+ * Reference to a field of type 'ReconciliationOutcome[]'
+ */
+export type ListEnumReconciliationOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationOutcome[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2036,6 +2350,9 @@ export type GlobalOmitConfig = {
   webhookEvent?: Prisma.WebhookEventOmit
   webhookDelivery?: Prisma.WebhookDeliveryOmit
   webhookAttempt?: Prisma.WebhookAttemptOmit
+  reconciliationCase?: Prisma.ReconciliationCaseOmit
+  reconciliationRecord?: Prisma.ReconciliationRecordOmit
+  mockProviderTransaction?: Prisma.MockProviderTransactionOmit
 }
 
 /* Types for Logging */

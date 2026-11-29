@@ -99,3 +99,18 @@ export type WebhookDelivery = Prisma.WebhookDeliveryModel
  * 
  */
 export type WebhookAttempt = Prisma.WebhookAttemptModel
+/**
+ * Model ReconciliationCase
+ * 
+ */
+export type ReconciliationCase = Prisma.ReconciliationCaseModel
+/**
+ * Model ReconciliationRecord
+ * 
+ */
+export type ReconciliationRecord = Prisma.ReconciliationRecordModel
+/**
+ * Model MockProviderTransaction
+ * 
+ */
+export type MockProviderTransaction = Prisma.MockProviderTransactionModel

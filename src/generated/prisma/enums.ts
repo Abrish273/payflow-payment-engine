@@ -135,3 +135,29 @@ export const WebhookEndpointStatus = {
 } as const
 
 export type WebhookEndpointStatus = (typeof WebhookEndpointStatus)[keyof typeof WebhookEndpointStatus]
+
+
+export const ReconciliationStatus = {
+  OPEN: 'OPEN',
+  PROCESSING: 'PROCESSING',
+  RESOLVED: 'RESOLVED',
+  MANUAL_REVIEW: 'MANUAL_REVIEW',
+  FAILED: 'FAILED'
+} as const
+
+export type ReconciliationStatus = (typeof ReconciliationStatus)[keyof typeof ReconciliationStatus]
+
+
+export const ReconciliationOutcome = {
+  MATCHED: 'MATCHED',
+  PROVIDER_SUCCEEDED: 'PROVIDER_SUCCEEDED',
+  PROVIDER_FAILED: 'PROVIDER_FAILED',
+  PROVIDER_PENDING: 'PROVIDER_PENDING',
+  NOT_FOUND: 'NOT_FOUND',
+  AMOUNT_MISMATCH: 'AMOUNT_MISMATCH',
+  CURRENCY_MISMATCH: 'CURRENCY_MISMATCH',
+  REFERENCE_MISMATCH: 'REFERENCE_MISMATCH',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type ReconciliationOutcome = (typeof ReconciliationOutcome)[keyof typeof ReconciliationOutcome]

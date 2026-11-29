@@ -2,16 +2,7 @@ import { prisma } from "../../infrastructure/database/prisma";
 import { providersService } from "../providers/providers.service";
 import { logger } from "../../config/logger";
 import { webhookEventsService } from "../webhooks/events/events.service";
-import type { PayFlowEventType } from "../webhooks/events/events.types";
-
-const PAYMENT_EVENT_MAP: Record<
-  "SUCCEEDED" | "FAILED" | "PENDING",
-  PayFlowEventType
-> = {
-  SUCCEEDED: "payment.succeeded",
-  FAILED: "payment.failed",
-  PENDING: "payment.pending",
-};
+import { paymentsFinalizationService } from "./payments-finalization.service";
 
 export const paymentsProcessingService = {
   async processPayment(paymentId: string) {
@@ -96,41 +87,54 @@ export const paymentsProcessingService = {
         description: payment.description,
       });
 
-      const attemptStatus =
-        result.status === "PENDING" ? "PROCESSING" : result.status;
-
-      await prisma.$transaction(async (tx) => {
-        await tx.paymentAttempt.update({
-          where: { id: attempt.id },
-          data: {
-            status: attemptStatus,
+      if (result.status === "SUCCEEDED" || result.status === "FAILED") {
+        await paymentsFinalizationService.finalize({
+          paymentId: payment.id,
+          attemptId: attempt.id,
+          outcome: {
+            source: "PROVIDER_RESPONSE",
+            status: result.status,
             providerReference: result.providerReference,
+            amountMinor: payment.amountMinor,
+            currency: payment.currency,
             errorCode: result.errorCode,
             errorMessage: result.errorMessage,
-            completedAt: result.status === "PENDING" ? null : new Date(),
           },
         });
+      } else {
+        await prisma.$transaction(async (tx) => {
+          await tx.paymentAttempt.update({
+            where: { id: attempt.id },
+            data: {
+              status: "PROCESSING",
+              providerReference: result.providerReference,
+              errorCode: result.errorCode,
+              errorMessage: result.errorMessage,
+              completedAt: null,
+            },
+          });
 
-        await tx.payment.update({
-          where: { id: paymentId },
-          data: {
-            status: result.status,
-          },
+          await tx.payment.update({
+            where: { id: paymentId },
+            data: {
+              status: "PENDING",
+            },
+          });
+
+          await webhookEventsService.createDeliveries(
+            tx,
+            payment.merchantId,
+            "payment.pending",
+            {
+              id: payment.id,
+              reference: payment.reference,
+              amountMinor: payment.amountMinor.toString(),
+              currency: payment.currency,
+              status: "PENDING",
+            },
+          );
         });
-
-        await webhookEventsService.createDeliveries(
-          tx,
-          payment.merchantId,
-          PAYMENT_EVENT_MAP[result.status],
-          {
-            id: payment.id,
-            reference: payment.reference,
-            amountMinor: payment.amountMinor.toString(),
-            currency: payment.currency,
-            status: result.status,
-          },
-        );
-      });
+      }
 
       return prisma.payment.findUnique({
         where: { id: paymentId },

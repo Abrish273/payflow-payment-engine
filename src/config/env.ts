@@ -19,6 +19,7 @@ export interface Env {
   WEBHOOK_POLL_INTERVAL_MS: number;
   WEBHOOK_WORKER_CONCURRENCY: number;
   WEBHOOK_SECRET_ENCRYPTION_KEY: string;
+  ADMIN_API_KEY: string;
 }
 
 export const envSchema = Joi.object<Env>({
@@ -76,6 +77,9 @@ export const envSchema = Joi.object<Env>({
   WEBHOOK_SECRET_ENCRYPTION_KEY: Joi.string()
     .trim()
     .default("payflow-dev-webhook-secret-key-32b"),
+  ADMIN_API_KEY: Joi.string()
+    .trim()
+    .default("pf_admin_dev_secret_key"),
 });
 
 export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {

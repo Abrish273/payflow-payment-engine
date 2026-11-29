@@ -113,6 +113,7 @@ model Payment {
 
   attempts         PaymentAttempt[]
   refunds          Refund[]
+  reconciliationCase ReconciliationCase?
 
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
@@ -364,4 +365,90 @@ model WebhookAttempt {
 
   @@unique([deliveryId, attemptNumber])
   @@index([deliveryId, attemptedAt])
+}
+
+enum ReconciliationStatus {
+  OPEN
+  PROCESSING
+  RESOLVED
+  MANUAL_REVIEW
+  FAILED
+}
+
+enum ReconciliationOutcome {
+  MATCHED
+  PROVIDER_SUCCEEDED
+  PROVIDER_FAILED
+  PROVIDER_PENDING
+  NOT_FOUND
+  AMOUNT_MISMATCH
+  CURRENCY_MISMATCH
+  REFERENCE_MISMATCH
+  UNKNOWN
+}
+
+model ReconciliationCase {
+  id               String                 @id @default(uuid())
+  paymentId        String
+  provider         String
+  status           ReconciliationStatus   @default(OPEN)
+  outcome          ReconciliationOutcome?
+  internalStatus   String
+  providerStatus   String?
+  internalAmount   BigInt?
+  providerAmount   BigInt?
+  internalCurrency String?
+  providerCurrency String?
+  attempts         Int                    @default(0)
+  maxAttempts      Int                    @default(10)
+  nextCheckAt      DateTime               @default(now())
+  lastCheckedAt    DateTime?
+  resolvedAt       DateTime?
+  manualReason     String?
+  lastError        String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  payment          Payment                @relation(fields: [paymentId], references: [id])
+  records          ReconciliationRecord[]
+
+  @@unique([paymentId])
+  @@index([status, nextCheckAt])
+  @@index([provider, status])
+}
+
+model ReconciliationRecord {
+  id                String                @id @default(uuid())
+  caseId            String
+  attemptNumber     Int
+  outcome           ReconciliationOutcome
+  internalStatus    String?
+  providerStatus    String?
+  internalAmount    BigInt?
+  providerAmount    BigInt?
+  providerReference String?
+  responseSnapshot  Json?
+  errorMessage      String?
+  durationMs        Int?
+  checkedAt         DateTime              @default(now())
+
+  case              ReconciliationCase    @relation(fields: [caseId], references: [id])
+
+  @@unique([caseId, attemptNumber])
+  @@index([caseId, checkedAt])
+}
+
+model MockProviderTransaction {
+  id                String          @id @default(uuid())
+  provider          PaymentProvider
+  paymentReference  String          @unique
+  providerReference String
+  status            String
+  amountMinor       BigInt
+  currency          String          @db.VarChar(3)
+  rawResponse       Json?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([provider, paymentReference])
 }

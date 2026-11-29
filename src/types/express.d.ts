@@ -11,6 +11,9 @@ declare global {
         apiKeyId: string;
         environment: ApiKeyEnvironment;
       };
+      admin?: {
+        operatorId: string;
+      };
     }
   }
 }

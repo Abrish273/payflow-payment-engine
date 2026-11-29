@@ -1,5 +1,6 @@
 
 import { PaymentMethod, PaymentProvider } from "../../../generated/prisma/client";
+import { prisma } from "../../../infrastructure/database/prisma";
 import { PaymentProviderAdapter } from "../providers.interface";
 import {
   ProviderPaymentRequest,
@@ -24,12 +25,35 @@ export class MockTelebirrAdapter implements PaymentProviderAdapter {
   async initiatePayment(
     request: ProviderPaymentRequest
   ): Promise<ProviderPaymentResult> {
-    // Simulate provider processing.
-    // No real payment or external API call occurs.
+    // Simulate provider processing and persist in the mock provider store.
+    const providerReference = `TEL-${request.reference}`;
+
+    await prisma.mockProviderTransaction.upsert({
+      where: { paymentReference: request.reference },
+      update: {
+        providerReference,
+        status: "SUCCEEDED",
+        amountMinor: request.amountMinor,
+        currency: request.currency,
+      },
+      create: {
+        provider: PaymentProvider.MOCK_TELEBIRR,
+        paymentReference: request.reference,
+        providerReference,
+        status: "SUCCEEDED",
+        amountMinor: request.amountMinor,
+        currency: request.currency,
+        rawResponse: {
+          reference: request.reference,
+          providerReference,
+          status: "SUCCEEDED",
+        },
+      },
+    });
 
     return {
       status: "SUCCEEDED",
-      providerReference: `TEL-${request.reference}`,
+      providerReference,
     };
   }
 

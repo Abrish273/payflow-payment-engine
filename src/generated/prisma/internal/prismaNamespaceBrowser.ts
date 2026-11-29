@@ -62,7 +62,10 @@ export const ModelName = {
   WebhookEndpoint: 'WebhookEndpoint',
   WebhookEvent: 'WebhookEvent',
   WebhookDelivery: 'WebhookDelivery',
-  WebhookAttempt: 'WebhookAttempt'
+  WebhookAttempt: 'WebhookAttempt',
+  ReconciliationCase: 'ReconciliationCase',
+  ReconciliationRecord: 'ReconciliationRecord',
+  MockProviderTransaction: 'MockProviderTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -278,6 +281,67 @@ export const WebhookAttemptScalarFieldEnum = {
 } as const
 
 export type WebhookAttemptScalarFieldEnum = (typeof WebhookAttemptScalarFieldEnum)[keyof typeof WebhookAttemptScalarFieldEnum]
+
+
+export const ReconciliationCaseScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  provider: 'provider',
+  status: 'status',
+  outcome: 'outcome',
+  internalStatus: 'internalStatus',
+  providerStatus: 'providerStatus',
+  internalAmount: 'internalAmount',
+  providerAmount: 'providerAmount',
+  internalCurrency: 'internalCurrency',
+  providerCurrency: 'providerCurrency',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  nextCheckAt: 'nextCheckAt',
+  lastCheckedAt: 'lastCheckedAt',
+  resolvedAt: 'resolvedAt',
+  manualReason: 'manualReason',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReconciliationCaseScalarFieldEnum = (typeof ReconciliationCaseScalarFieldEnum)[keyof typeof ReconciliationCaseScalarFieldEnum]
+
+
+export const ReconciliationRecordScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  attemptNumber: 'attemptNumber',
+  outcome: 'outcome',
+  internalStatus: 'internalStatus',
+  providerStatus: 'providerStatus',
+  internalAmount: 'internalAmount',
+  providerAmount: 'providerAmount',
+  providerReference: 'providerReference',
+  responseSnapshot: 'responseSnapshot',
+  errorMessage: 'errorMessage',
+  durationMs: 'durationMs',
+  checkedAt: 'checkedAt'
+} as const
+
+export type ReconciliationRecordScalarFieldEnum = (typeof ReconciliationRecordScalarFieldEnum)[keyof typeof ReconciliationRecordScalarFieldEnum]
+
+
+export const MockProviderTransactionScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  paymentReference: 'paymentReference',
+  providerReference: 'providerReference',
+  status: 'status',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  rawResponse: 'rawResponse',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MockProviderTransactionScalarFieldEnum = (typeof MockProviderTransactionScalarFieldEnum)[keyof typeof MockProviderTransactionScalarFieldEnum]
 
 
 export const SortOrder = {
