@@ -65,7 +65,8 @@ export const ModelName = {
   WebhookAttempt: 'WebhookAttempt',
   ReconciliationCase: 'ReconciliationCase',
   ReconciliationRecord: 'ReconciliationRecord',
-  MockProviderTransaction: 'MockProviderTransaction'
+  MockProviderTransaction: 'MockProviderTransaction',
+  AuditLog: 'AuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -342,6 +343,22 @@ export const MockProviderTransactionScalarFieldEnum = {
 } as const
 
 export type MockProviderTransactionScalarFieldEnum = (typeof MockProviderTransactionScalarFieldEnum)[keyof typeof MockProviderTransactionScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  actorType: 'actorType',
+  action: 'action',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  requestId: 'requestId',
+  ipAddress: 'ipAddress',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const SortOrder = {

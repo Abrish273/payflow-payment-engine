@@ -13,6 +13,7 @@ declare global {
       };
       admin?: {
         operatorId: string;
+        role: "SUPER_ADMIN" | "OPERATIONS" | "SUPPORT" | "DEVELOPER";
       };
     }
   }

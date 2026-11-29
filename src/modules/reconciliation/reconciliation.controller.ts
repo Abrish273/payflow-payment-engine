@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import Joi from "joi";
 import { AppError } from "../../common/errors/app-error";
 import { asyncHandler } from "../../common/utils/async-handler";
+import { auditService } from "../audit/audit.service";
 import { reconciliationService } from "./reconciliation.service";
 import {
   listReconciliationCasesSchema,
@@ -53,9 +54,18 @@ export const reconciliationController = {
   }),
 
   runInquiry: asyncHandler(async (req: Request, res: Response) => {
-    const data = await reconciliationService.reconcileCase(
-      getParam(req.params.id),
-    );
+    const caseId = getParam(req.params.id);
+    const data = await reconciliationService.reconcileCase(caseId);
+
+    await auditService.record({
+      actorId: req.admin?.operatorId,
+      actorType: "ADMIN",
+      action: "RECONCILIATION_INQUIRY_TRIGGERED",
+      resourceType: "RECONCILIATION_CASE",
+      resourceId: caseId,
+      requestId: req.id ? String(req.id) : undefined,
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,
@@ -65,14 +75,31 @@ export const reconciliationController = {
 
   manualReview: asyncHandler(async (req: Request, res: Response) => {
     const input = validateSchema(manualReviewSchema, req.body);
+    const caseId = getParam(req.params.id);
+    const operatorId = input.operatorId || req.admin!.operatorId;
 
     const data = await reconciliationService.manualReview({
-      caseId: getParam(req.params.id),
-      operatorId: input.operatorId || req.admin!.operatorId,
+      caseId,
+      operatorId,
       reason: input.reason,
       evidence: input.evidence,
       decision: input.decision,
       providerReference: input.providerReference,
+    });
+
+    await auditService.record({
+      actorId: operatorId,
+      actorType: "ADMIN",
+      action: "RECONCILIATION_MANUALLY_RESOLVED",
+      resourceType: "RECONCILIATION_CASE",
+      resourceId: caseId,
+      requestId: req.id ? String(req.id) : undefined,
+      ipAddress: req.ip,
+      metadata: {
+        decision: input.decision,
+        reason: input.reason,
+        evidence: input.evidence,
+      },
     });
 
     res.status(200).json({

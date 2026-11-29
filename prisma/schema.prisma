@@ -452,3 +452,20 @@ model MockProviderTransaction {
 
   @@index([provider, paymentReference])
 }
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String?
+  actorType    String
+  action       String
+  resourceType String
+  resourceId   String
+  requestId    String?
+  ipAddress    String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([resourceType, resourceId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}

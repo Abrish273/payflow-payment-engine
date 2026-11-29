@@ -1,11 +1,15 @@
 import express from "express";
-import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
 import { randomUUID } from "node:crypto";
 
 import { env } from "./config/env";
+import { corsMiddleware } from "./config/cors";
 import { logger } from "./config/logger";
+import {
+  globalRateLimiter,
+  paymentRateLimiter,
+} from "./common/middleware/rate-limit";
 
 import { healthRouter } from "./modules/health/health.routes";
 import { merchantsRouter } from "./modules/merchants/merchants.routes";
@@ -23,14 +27,14 @@ export const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
-app.use(helmet());
-
 app.use(
-  cors({
-    origin: true,
-    credentials: true,
+  helmet({
+    contentSecurityPolicy: false,
   }),
 );
+
+app.use(corsMiddleware);
+app.use(globalRateLimiter);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
@@ -74,7 +78,7 @@ app.get("/", (_req, res) => {
 
 app.use(`${env.API_PREFIX}/health`, healthRouter);
 app.use(`${env.API_PREFIX}/merchants`, merchantsRouter);
-app.use(`${env.API_PREFIX}/payments`, paymentsRouter);
+app.use(`${env.API_PREFIX}/payments`, paymentRateLimiter, paymentsRouter);
 app.use(`${env.API_PREFIX}/providers`, providersRouter);
 app.use(`${env.API_PREFIX}/webhooks`, webhooksRouter);
 app.use(`${env.API_PREFIX}/admin/reconciliation`, reconciliationRouter);

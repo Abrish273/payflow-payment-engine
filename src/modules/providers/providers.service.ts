@@ -1,5 +1,6 @@
 import { PaymentProvider } from "../../generated/prisma/client";
 import { AppError } from "../../common/errors/app-error";
+import { ProviderCircuitBreaker } from "./circuit-breaker";
 import { providersRegistry } from "./providers.registry";
 import {
   ProviderPaymentRequest,
@@ -11,6 +12,21 @@ import {
   providerNameSchema,
   providerPaymentRequestSchema,
 } from "./providers.validation";
+
+const circuitBreakers = new Map<PaymentProvider, ProviderCircuitBreaker>();
+
+function getCircuitBreaker(provider: PaymentProvider): ProviderCircuitBreaker {
+  let breaker = circuitBreakers.get(provider);
+  if (!breaker) {
+    breaker = new ProviderCircuitBreaker(provider, {
+      failureThreshold: 5,
+      openDurationMs: 30_000,
+      halfOpenMaxRequests: 2,
+    });
+    circuitBreakers.set(provider, breaker);
+  }
+  return breaker;
+}
 
 export const providersService = {
   getProviderInfo(filters?: ListProvidersQuery) {
@@ -79,7 +95,8 @@ export const providersService = {
       );
     }
 
-    return adapter.initiatePayment(request);
+    const breaker = getCircuitBreaker(provider);
+    return breaker.execute(() => adapter.initiatePayment(request));
   },
 
   async checkPaymentStatus(

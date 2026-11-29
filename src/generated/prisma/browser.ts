@@ -92,3 +92,8 @@ export type ReconciliationRecord = Prisma.ReconciliationRecordModel
  * 
  */
 export type MockProviderTransaction = Prisma.MockProviderTransactionModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel

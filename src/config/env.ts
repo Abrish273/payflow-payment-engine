@@ -20,6 +20,7 @@ export interface Env {
   WEBHOOK_WORKER_CONCURRENCY: number;
   WEBHOOK_SECRET_ENCRYPTION_KEY: string;
   ADMIN_API_KEY: string;
+  CORS_ORIGINS: string;
 }
 
 export const envSchema = Joi.object<Env>({
@@ -80,6 +81,9 @@ export const envSchema = Joi.object<Env>({
   ADMIN_API_KEY: Joi.string()
     .trim()
     .default("pf_admin_dev_secret_key"),
+  CORS_ORIGINS: Joi.string()
+    .trim()
+    .default("http://localhost:3001,http://localhost:5173"),
 });
 
 export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {

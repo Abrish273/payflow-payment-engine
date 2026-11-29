@@ -1,0 +1,26 @@
+services:
+  test-postgres:
+    image: postgres:16-alpine
+    container_name: payflow-test-postgres
+    environment:
+      POSTGRES_USER: payflow_test
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: payflow_test
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payflow_test -d payflow_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  test-redis:
+    image: redis:7-alpine
+    container_name: payflow-test-redis
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

@@ -28,6 +28,7 @@ export function adminAuth(req: Request, _res: Response, next: NextFunction) {
   const operatorHeader = req.header("X-Operator-Id")?.trim();
   req.admin = {
     operatorId: operatorHeader || "admin-operator",
+    role: "SUPER_ADMIN",
   };
 
   next();
